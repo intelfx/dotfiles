@@ -8,7 +8,7 @@
 --   %h -> display-height
 
 local options = {
-    format = "bestvideo*[vcodec!*=?av01][width<=?%w][height<=?%h][fps<=?60]+bestaudio/best",
+    format = "bestvideo*[width<=?%w][height<=?%h][fps<=?60]+bestaudio/best",
 }
 require("mp.options").read_options(options, "ytdl-resize")
 
