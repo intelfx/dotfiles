@@ -1,0 +1,234 @@
+# NeoMutt configuration for email-based patch work.
+#
+# This config never talks to IMAP. Mail is delivered into ~/mail out of band:
+#
+#   mbsync(1)   Gmail's "Dev" label      -> ~/mail/gmail/Dev
+#   lei(1)      lore.kernel.org queries  -> ~/mail/lei/*
+#   neomutt     copies of what I send    -> ~/mail/local/sent
+#
+# and indexed as one corpus by notmuch (~/.notmuch-config). The systemd user
+# unit mail-sync.timer drives the refresh; `mail-sync` runs it by hand.
+#
+# Navigation is therefore by notmuch query rather than by folder -- see the
+# virtual-mailboxes block below. Plain folders are still listed so that
+# `<change-folder>` can reach them.
+
+#
+# identity
+#
+
+set real_name = "Ivan Shapovalov"
+set from = "intelfx@intelfx.name"
+set use_from = yes
+set use_envelope_from = yes
+
+# Addresses that are "me": suppresses Cc-to-self and makes the index show the
+# recipient rather than the sender for my own messages.
+alternates "^intelfx(\\+.*)?@intelfx\\.name$"
+alternates "^intelfx100@gmail\\.com$"
+
+#
+# transport
+#
+# msmtp reads the Gmail app password from the login keyring; see ~/.msmtprc.
+# Gmail keeps its own copy of everything submitted over SMTP, so the local
+# record below is a convenience, not the system of record.
+#
+
+set sendmail = "/usr/bin/msmtp"
+set sendmail_wait = 0
+
+#
+# storage
+#
+
+set mbox_type = Maildir
+set folder = "~/mail"
+set spool_file = "+lei/mine"
+set record = "+local/sent"
+set postponed = "+gmail/Drafts"
+
+set header_cache = "~/.cache/neomutt/headers"
+set message_cache_dir = "~/.cache/neomutt/bodies"
+
+# Real folders, for when a query is not what you want. ~/mail/local/b4 is
+# deliberately absent: b4 writes '<slug>.maildir' directories underneath it, so
+# it is a container of mailboxes rather than one itself. Reach it through the
+# "b4" virtual mailbox below.
+mailboxes "+lei/mine" "+gmail/Dev" "+local/sent" "+gmail/Drafts"
+
+#
+# notmuch
+#
+# The database lives outside the maildir root (a "split" configuration), so the
+# URL points at the database directory, not at ~/mail.
+#
+
+set nm_default_url = "notmuch:///home/intelfx/.local/share/notmuch"
+set virtual_spool_file = yes
+set nm_record = no
+# Tags neomutt maps onto message flags. Defaults, spelled out because the
+# post-new hook depends on them agreeing.
+set nm_unread_tag = "unread"
+set nm_replied_tag = "replied"
+set nm_flagged_tag = "flagged"
+
+# The working set. Ordering matters: the first entry is the spool, i.e. what
+# neomutt opens with.
+#
+# "to-me" is the one that matters day to day -- everything else is firehose.
+# Per-list entries are driven by the tags applied in
+# ~/.config/notmuch/hooks/post-new; add a list there and add a line here.
+virtual-mailboxes \
+	"to-me"        "notmuch://?query=tag:to-me and not tag:sent and not tag:bot" \
+	"unread"       "notmuch://?query=tag:unread and not tag:sent" \
+	"patches"      "notmuch://?query=tag:patch and tag:unread and not tag:bot" \
+	"mine"         "notmuch://?query=folder:lei/mine" \
+	"git"          "notmuch://?query=tag:list/git and tag:unread" \
+	"iwd"          "notmuch://?query=tag:list/iwd and tag:unread" \
+	"btrfs"        "notmuch://?query=tag:list/btrfs and tag:unread" \
+	"lkml"         "notmuch://?query=tag:list/lkml and tag:unread" \
+	"systemd"      "notmuch://?query=tag:list/systemd and tag:unread" \
+	"watching"     "notmuch://?query=folder:/^lei\\/watch/ and tag:unread" \
+	"threads"      "notmuch://?query=folder:/^lei\\/thread/" \
+	"b4"           "notmuch://?query=folder:/^local\\/b4/" \
+	"bots"         "notmuch://?query=tag:bot and tag:unread" \
+	"sent"         "notmuch://?query=tag:sent" \
+	"flagged"      "notmuch://?query=tag:flagged"
+
+#
+# threading and display
+#
+# Patch series are threads; nothing here is usable if threading is off.
+#
+
+set use_threads = threads
+set sort = last-date-received
+set sort_aux = date-received
+set sort_browser = reverse-date
+set collapse_unread = no
+set uncollapse_jump = yes
+# Do not let neomutt invent threads from Subject: alone. Series are correctly
+# In-Reply-To-linked, and subject threading merges unrelated "[PATCH] fix typo".
+set strict_threads = yes
+set narrow_tree = yes
+
+bind index = collapse-all
+bind index - collapse-thread
+
+#
+# reading patches
+#
+# The cardinal rule: never reflow, never annotate, never mangle. A patch that
+# survives a round trip through the pager can be copied out of it.
+#
+
+set wrap = 0
+set smart_wrap = no
+# Wrapped-line markers ("+") end up in anything copied out of the pager.
+set markers = no
+set tilde = yes
+set pager_index_lines = 8
+set pager_context = 3
+set pager_stop = yes
+set menu_scroll = yes
+
+# Headers worth seeing on patch mail. Message-Id is how you address a patch to
+# b4; List-Id tells you which list a copy came from; X-Developer-Signature is
+# patatt attestation.
+ignore *
+unignore From: To: Cc: Subject: Date: Reply-To: Followup-To:
+unignore Message-Id: In-Reply-To: References:
+unignore List-Id: X-Mailer: User-Agent:
+unignore X-Developer-Signature: X-Developer-Key:
+hdr_order From: To: Cc: Subject: Date: Message-Id: In-Reply-To: References: List-Id:
+
+# Patches are text; never let a multipart/alternative hide them.
+alternative_order text/plain text/enriched text/html
+auto_view text/html
+set implicit_auto_view = no
+
+#
+# composing
+#
+
+set editor = "vim"
+set edit_headers = yes
+set fast_reply = yes
+set include = yes
+set forward_quote = yes
+set mime_forward = no
+set reply_to = yes
+set honor_followup_to = yes
+set reverse_name = yes
+set askcc = no
+set abort_nosubject = yes
+set abort_unmodified = yes
+
+# Kernel/git convention for the attribution line.
+set attribution_intro = "On %{%a, %b %d, %Y at %I:%M:%S %p %z}, %n wrote:"
+set indent_string = "> "
+
+# Never send format=flowed: it rewraps patches and quoted diffs into garbage.
+set text_flowed = no
+set charset = "utf-8"
+set send_charset = "us-ascii:utf-8"
+# Matches the Message-Id format git-send-email produces closely enough that
+# both are recognisable as mine.
+set message_id_format = "<%Y%02m%02d%02H%02M%02S.G%c%p@%f>"
+
+#
+# crypto
+#
+
+set crypt_use_gpgme = yes
+set crypt_verify_sig = yes
+# Do not sign or encrypt by default: list mail is public and inline signatures
+# interfere with `git am`.
+set crypt_autosign = no
+set crypt_autoencrypt = no
+set crypt_replysign = no
+
+#
+# sidebar
+#
+
+set sidebar_visible = yes
+set sidebar_width = 20
+set sidebar_short_path = yes
+set sidebar_folder_indent = yes
+set sidebar_indent_string = "  "
+set sidebar_format = "%D%* %?N?%N/? %S"
+set sidebar_sort_method = unsorted
+# Without this the %N/%S counts in sidebar_format stay at zero: neomutt only
+# computes per-mailbox statistics when explicitly asked to.
+set mail_check_stats = yes
+set mail_check_stats_interval = 60
+
+bind index,pager \Cp sidebar-prev
+bind index,pager \Cn sidebar-next
+bind index,pager \Co sidebar-open
+bind index,pager B sidebar-toggle-visible
+
+#
+# patch workflow: b4 and lei integration
+#
+
+source ~/.config/neomutt/patch-workflow.rc
+
+#
+# colours
+#
+
+source ~/.dotfiles/solarized/main/mutt-colors-solarized/mutt-colors-solarized-dark-16.muttrc
+
+# Make patch structure legible in the pager. Must come after the colour scheme,
+# which would otherwise clobber these.
+color body brightgreen default "^\\+\\+\\+ .*"
+color body brightred   default "^--- .*"
+color body green       default "^\\+[^+].*"
+color body red         default "^-[^-].*"
+color body brightcyan  default "^@@ .*"
+color body brightwhite default "^diff --git .*"
+color body yellow      default "^(index|new file mode|deleted file mode|similarity index|rename (from|to)) .*"
+color body brightblue  default "^(Signed-off-by|Reviewed-by|Acked-by|Tested-by|Reported-by|Suggested-by|Co-developed-by|Cc|Fixes|Link|Closes):"

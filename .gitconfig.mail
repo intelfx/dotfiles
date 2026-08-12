@@ -1,0 +1,53 @@
+# Email-based patch workflow: git-send-email(1), b4(1), patatt(1).
+#
+# Transport is msmtp (~/.msmtprc), which reads the Gmail app password from the
+# login keyring. git's own SMTP client is not usable on this machine:
+# perl-authen-sasl and perl-io-socket-ssl are not installed. Install those and
+# set sendemail.smtpServer if you ever want to cut msmtp out of the path.
+#
+# Per-project settings (which list to send to, how to compute Cc:) belong in
+# the repository, not here -- see the "per-project setup" section of
+# ~/devel/notes/patch-workflow.md.
+
+[sendemail]
+	sendmailCmd = /usr/bin/msmtp
+	# Open the whole series in $EDITOR before anything goes out, then ask.
+	annotate = true
+	confirm = always
+	# I am already in From:, no point in Cc'ing myself.
+	suppressCC = self
+	# Flat threading: every patch replies to the cover letter rather than to
+	# its predecessor. This is what lore, b4 and patchwork all expect; deep
+	# chains make long series unreadable in threaded MUAs.
+	thread = true
+	chainReplyTo = false
+	# vger, patchwork and `git am` all cope badly with quoted-printable
+	# patches. Force 8bit and declare the encoding of legacy commits.
+	transferEncoding = 8bit
+	assume8bitEncoding = UTF-8
+
+[format]
+	# Emit a `base-commit:` trailer so reviewers (and b4 shazam) can apply the
+	# series to the right starting point without having to ask which tree.
+	useAutoBase = whenAble
+	# Take the cover letter from the branch description when there is one.
+	coverFromDescription = auto
+	numbered = auto
+
+[b4]
+	# Write fetched threads as maildirs rather than single-file mboxes, so
+	# neomutt and notmuch can read b4's output directly.
+	save-maildirs = yes
+	# Cover letter is kept in an empty commit at the base of the branch, so it
+	# survives rebases and shows up in `git log`.
+	prep-cover-strategy = commit
+	# Warn, but do not refuse, when a message carries no usable attestation.
+	attestation-policy = softfail
+	# b4 finds scripts/get_maintainer.pl by itself in kernel trees; nothing to
+	# configure here for linux.git.
+
+[patatt]
+	# Sign outgoing patches with the ed25519 signing subkey on the smartcard.
+	# This is additive to Gmail's DKIM signature: DKIM proves the message came
+	# through my mail provider, patatt proves it came from my key.
+	signingkey = openpgp:04DEA27EEF682F17083D892295D5D5F5A5A5E5E5

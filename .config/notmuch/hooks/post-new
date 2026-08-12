@@ -1,0 +1,53 @@
+#!/bin/bash
+#
+# notmuch post-new hook: turn the transient "new" tag into durable ones.
+#
+# Runs from `notmuch new`, i.e. from a systemd timer, so it is self-contained
+# and assumes nothing about $PATH beyond the system directories.
+
+set -eo pipefail
+
+me='intelfx@intelfx.name'
+
+# Where a message came from. Useful for telling "I have this because I am on
+# the list" from "I pulled this out of lore".
+notmuch tag +gmail -- tag:new and folder:/^gmail\//
+notmuch tag +lore  -- tag:new and folder:/^lei\//
+
+# Per-list tags. Three ways in, because no single one is reliable: List-Id
+# (indexed via index.header.list) is authoritative when present, the lei
+# folder identifies mirrored mail, and to/cc catches list mail that reached me
+# through Gmail with the header stripped or rewritten.
+#
+# Adding a list here is the only change needed to make it show up as its own
+# neomutt virtual mailbox; see ~/.config/neomutt/lists.rc.
+declare -A lists=(
+	[git]='list:git.vger.kernel.org or to:git@vger.kernel.org or cc:git@vger.kernel.org or folder:lei/git'
+	[iwd]='list:iwd.lists.linux.dev or to:iwd@lists.linux.dev or cc:iwd@lists.linux.dev or folder:lei/iwd'
+	[btrfs]='list:linux-btrfs.vger.kernel.org or to:linux-btrfs@vger.kernel.org or cc:linux-btrfs@vger.kernel.org or folder:lei/btrfs'
+	[lkml]='list:linux-kernel.vger.kernel.org or to:linux-kernel@vger.kernel.org or cc:linux-kernel@vger.kernel.org'
+	[systemd]='list:systemd-devel.lists.freedesktop.org or to:systemd-devel@lists.freedesktop.org or cc:systemd-devel@lists.freedesktop.org'
+)
+
+for l in "${!lists[@]}"; do
+	# notmuch does not wildcard tags across '/', so the umbrella tag has to be
+	# applied here rather than derived afterwards from tag:list/*.
+	notmuch tag "+list/$l" +list -- tag:new and "(${lists[$l]})"
+done
+
+# Patch traffic. The subject test is deliberately loose ([PATCH], [RFC PATCH],
+# [PATCH v3 2/7]); narrow with tag:patch and tag:to-me when triaging.
+notmuch tag +patch -- tag:new and subject:PATCH
+notmuch tag +pull  -- tag:new and subject:'"GIT PULL"'
+
+# Mail that is actually addressed to me, as opposed to list firehose. This is
+# the tag that matters most day to day.
+notmuch tag +to-me -- tag:new and "(to:$me or cc:$me or to:intelfx+lkml@intelfx.name)"
+
+# My own postings. Marking them read keeps the unread counts honest.
+notmuch tag +sent -unread -- tag:new and "from:$me"
+
+# Automated review feedback is worth seeing but is not human review.
+notmuch tag +bot -- tag:new and '(from:lkp@intel.com or from:syzbot* or from:kernel-test-robot* or from:*bot@*.kernel.org)'
+
+notmuch tag -new -- tag:new
