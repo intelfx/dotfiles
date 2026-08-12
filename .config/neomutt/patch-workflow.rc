@@ -1,0 +1,96 @@
+# b4 and lei bindings, on a ',' prefix.
+#
+# Everything here works by piping the current message to a helper
+# (~/bin/util/mail-ref, ~/bin/util/lei-sub) rather than by doing header
+# surgery inline -- sed inside a muttrc is unmaintainable.
+#
+# The commands that need a git worktree (b4 shazam, b4 ty, git am) cannot run
+# from here, because neomutt has no idea which tree you mean. Those macros put
+# a ready-to-paste command line on the clipboard instead.
+
+#
+# references: copy something that identifies this message
+#
+
+macro index,pager ,m "<pipe-message>mail-ref --copy msgid<enter>" \
+	"copy Message-Id to clipboard"
+macro index,pager ,l "<pipe-message>mail-ref --copy link<enter>" \
+	"copy lore permalink to clipboard"
+macro index,pager ,L "<pipe-message>mail-ref --copy trailer<enter>" \
+	"copy 'Link:' trailer to clipboard"
+
+#
+# applying someone else's work: hand a b4 command line to the shell
+#
+
+macro index,pager ,s "<pipe-message>mail-ref --copy shazam<enter>" \
+	"copy 'b4 shazam' command line (apply series to a tree)"
+macro index,pager ,a "<pipe-message>mail-ref --copy am<enter>" \
+	"copy 'b4 am' command line (fetch series as an mbox)"
+macro index,pager ,H "<pipe-message>mail-ref --copy fetchhead<enter>" \
+	"copy 'b4 shazam -H' command line (stage series as FETCH_HEAD)"
+
+#
+# fetching: pull the full thread down from lore, right now
+#
+# b4 mbox writes a maildir (b4.save-maildirs=yes) under ~/mail/local/b4, which
+# is a real folder in the sidebar. Useful when a thread reached me truncated,
+# e.g. I was Cc'd halfway through.
+#
+
+macro index,pager ,b \
+	"<pipe-message>b4 mbox -o ~/mail/local/b4 -<enter><shell-escape>notmuch new<enter>" \
+	"fetch this whole thread from lore into +local/b4"
+
+#
+# subscribing: teach lei to keep following something
+#
+
+macro index,pager ,ft \
+	"<pipe-message>lei-sub thread -<enter><shell-escape>notmuch new<enter>" \
+	"follow this thread (lei saved search)"
+
+macro index,pager ,fu \
+	"<shell-escape>lei-sub up && notmuch new<enter>" \
+	"refresh every lei saved search"
+
+macro index,pager ,fl \
+	"<shell-escape>lei-sub ls<enter>" \
+	"list lei saved searches"
+
+#
+# syncing
+#
+
+macro index,pager ,, "<shell-escape>mail-sync<enter>" \
+	"sync all mail sources and reindex"
+
+macro index,pager ,n "<shell-escape>notmuch new<enter>" \
+	"reindex only"
+
+#
+# searching notmuch from inside neomutt
+#
+# <vfolder-from-query> replaces the current view with the results of a notmuch
+# query; it is the fastest way to answer "where is that patch".
+#
+
+bind index,pager \\ vfolder-from-query
+macro index,pager ,/ "<vfolder-from-query>" "run a notmuch query"
+
+# Narrow to the thread the cursor is on, across every source.
+macro index,pager ,T "<entire-thread>" "show the whole thread"
+
+#
+# triage
+#
+
+# Patch series are long; these make it possible to move by thread.
+bind index <Esc>n next-thread
+bind index <Esc>p previous-thread
+
+# notmuch tags, applied from the index. '+' and '-' would be more natural but
+# both are already spoken for.
+macro index,pager ,+ "<modify-labels>" "add/remove notmuch tags"
+macro index ,d "<modify-labels>+deleted -unread<enter>" "tag as deleted"
+macro index ,r "<modify-labels>-unread<enter>" "mark read (notmuch tag)"

@@ -96,8 +96,6 @@
 	editor = interactive-rebase-tool
 [credential]
 	helper = /usr/bin/pass-git-helper -l
-[sendemail]
-	annotate = true
 [man]
 	viewer = qman
 [man "qman"]
@@ -436,3 +434,5 @@
 	path = ~/.gitconfig.machine
 [include]
 	path = ~/.gitconfig.aliases
+[include]
+	path = ~/.gitconfig.mail

@@ -1,0 +1,46 @@
+# notmuch(1) -- unified index over every source of development mail.
+#
+#   ~/mail/gmail/*  mbsync, the "Dev" Gmail label
+#   ~/mail/lei/*    lei saved searches against lore.kernel.org
+#   ~/mail/local/*  locally generated (sent copies, b4 output)
+#
+# The same message frequently arrives through more than one of these; notmuch
+# collapses them by Message-ID, so a lore copy and a Gmail copy of the same
+# patch show up once.
+
+[database]
+mail_root=/home/intelfx/mail
+path=/home/intelfx/.local/share/notmuch
+hook_dir=/home/intelfx/.config/notmuch/hooks
+backup_dir=/home/intelfx/.local/share/notmuch/backup
+
+[user]
+name=Ivan Shapovalov
+primary_email=intelfx@intelfx.name
+other_email=intelfx100@gmail.com;intelfx+lkml@intelfx.name;
+
+[new]
+# Everything freshly indexed is tagged "new"; the post-new hook turns that into
+# real tags and clears it. The "unread" tag is not listed here -- it is derived
+# from maildir flags by maildir.synchronize_flags below.
+tags=new
+# Sync state and bookkeeping files, not mail.
+ignore=.mbsyncstate;.mbsyncstate.new;.mbsyncstate.journal;.uidvalidity;.stfolder;.stignore;.directory
+
+[search]
+exclude_tags=deleted;spam;
+
+[maildir]
+# Propagate read/replied state back into maildir flags so mbsync pushes it to
+# Gmail and neomutt and lei agree on what has been seen.
+synchronize_flags=true
+
+[index]
+# Make List-Id searchable as list:, so the post-new hook can tag mail that
+# arrived via Gmail (where there is no per-list folder) the same way it tags
+# mail that arrived via a lei mirror.
+#
+# Note: a database created from scratch with this set fails with "Operation
+# requires a database upgrade". If you ever rebuild the index, comment this
+# out for the first `notmuch new`, then restore it and `notmuch reindex '*'`.
+header.list=List-Id

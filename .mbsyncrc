@@ -1,0 +1,72 @@
+# mbsync(1) -- Gmail -> ~/mail/gmail
+#
+# Only the slice of the mailbox that is relevant to free software development
+# is synced. That slice is the "Dev" Gmail label, which is maintained
+# declaratively by ~/.config/gmailctl/config.jsonnet and covers anything with a
+# List-Id under vger.kernel.org / lists.linux.dev / lists.freedesktop.org /
+# lists.infradead.org, plus mail addressed to the lists I contribute to.
+#
+# The civilian INBOX is deliberately not synced; see the commented-out channels
+# at the bottom if that ever changes.
+
+IMAPAccount gmail
+Host imap.gmail.com
+Port 993
+User intelfx@intelfx.name
+PassCmd "secret-tool lookup host imap.gmail.com service imap user intelfx@intelfx.name"
+TLSType IMAPS
+CertificateFile /etc/ssl/certs/ca-certificates.crt
+# Gmail tolerates deep pipelining and it makes the initial sync much faster.
+PipelineDepth 50
+
+IMAPStore gmail-remote
+Account gmail
+
+MaildirStore gmail-local
+Path ~/mail/gmail/
+Inbox ~/mail/gmail/INBOX
+# Gmail folder names contain '/' ("[Gmail]/Drafts"); channels below name the
+# local folders explicitly, so no separator mangling is needed.
+Subfolders Verbatim
+
+# Expunge Both: deleting a message locally drops the Dev label in Gmail, which
+# is the natural triage gesture. Safe because we never sync INBOX or All Mail,
+# where a delete would mean trashing.
+Channel dev
+Far :gmail-remote:"Dev"
+Near :gmail-local:Dev
+Create Near
+Expunge Both
+SyncState *
+
+Channel drafts
+Far :gmail-remote:"[Gmail]/Drafts"
+Near :gmail-local:Drafts
+Create Near
+Expunge Both
+SyncState *
+
+Group gmail
+Channel dev
+Channel drafts
+
+# Not synced by default:
+#
+# Sent Mail is redundant for patch work -- anything posted to a list is
+# retrievable from lore via the `mine` lei saved search (tcf:intelfx@...).
+# Gmail keeps its own copy of everything msmtp submits, and neomutt files a
+# local copy into ~/mail/local/sent.
+#
+#Channel sent
+#Far :gmail-remote:"[Gmail]/Sent Mail"
+#Near :gmail-local:Sent
+#Create Near
+#Expunge Near
+#SyncState *
+#
+#Channel inbox
+#Far :gmail-remote:"INBOX"
+#Near :gmail-local:INBOX
+#Create Near
+#Expunge Near
+#SyncState *
