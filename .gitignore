@@ -71,6 +71,10 @@
 # qman(1) config
 !/.config/qman
 
+# mail aux (macros, hooks)
+!/.config/neomutt
+!/.config/notmuch
+
 # Do not ignore .vim
 !/.vim
 
@@ -141,3 +145,10 @@
 !/.Xresources-*
 !/.xsession
 !/.XCompose
+
+# mail stuff
+# XXX: no credentials
+!/.neomuttrc
+!/.mbsyncrc
+!/.msmtprc
+!/.notmuch-config
