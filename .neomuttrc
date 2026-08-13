@@ -55,7 +55,14 @@ set message_cache_dir = "~/.cache/neomutt/bodies"
 # deliberately absent: b4 writes '<slug>.maildir' directories underneath it, so
 # it is a container of mailboxes rather than one itself. Reach it through the
 # "b4" virtual mailbox below.
-mailboxes "+lei/mine" "+gmail/Dev" "+local/sent" "+gmail/Drafts"
+# Explicitly named to have a semblance of hierarchy, as neomutt folders do not
+# have any hierarchical organization other than derived from their paths
+# (which is not what we want).
+named-mailboxes \
+	"  mine"   "+lei/mine" \
+	"  Dev"    "+gmail/Dev" \
+	"  sent"   "+local/sent" \
+	"  drafts" "+gmail/Drafts"
 
 #
 # notmuch
@@ -80,21 +87,24 @@ set nm_flagged_tag = "flagged"
 # Per-list entries are driven by the tags applied in
 # ~/.config/notmuch/hooks/post-new; add a list there and add a line here.
 virtual-mailboxes \
-	"to-me"        "notmuch://?query=tag:to-me and not tag:sent and not tag:bot" \
-	"unread"       "notmuch://?query=tag:unread and not tag:sent" \
-	"patches"      "notmuch://?query=tag:patch and tag:unread and not tag:bot" \
-	"mine"         "notmuch://?query=folder:lei/mine" \
-	"git"          "notmuch://?query=tag:list/git and tag:unread" \
-	"iwd"          "notmuch://?query=tag:list/iwd and tag:unread" \
-	"btrfs"        "notmuch://?query=tag:list/btrfs and tag:unread" \
-	"lkml"         "notmuch://?query=tag:list/lkml and tag:unread" \
-	"systemd"      "notmuch://?query=tag:list/systemd and tag:unread" \
-	"watching"     "notmuch://?query=folder:/^lei\\/watch/ and tag:unread" \
-	"threads"      "notmuch://?query=folder:/^lei\\/thread/" \
-	"b4"           "notmuch://?query=folder:/^local\\/b4/" \
-	"bots"         "notmuch://?query=tag:bot and tag:unread" \
-	"sent"         "notmuch://?query=tag:sent" \
-	"flagged"      "notmuch://?query=tag:flagged"
+	"B4"             "notmuch://?query=folder:/^local\\/b4/" \
+	"INBOX"          "notmuch://?query=tag:to-me and not tag:sent and not tag:bot" \
+	"  unread"       "notmuch://?query=tag:unread and not tag:sent" \
+	"  patches"      "notmuch://?query=tag:patch and tag:unread and not tag:bot" \
+	"  flagged"      "notmuch://?query=tag:flagged" \
+	"  bots"         "notmuch://?query=tag:bot and tag:unread" \
+	"SENT"           "notmuch://?query=tag:sent" \
+	"lists"          "notmuch://?query=tag:list and tag:unread" \
+	"  git"          "notmuch://?query=tag:list/git and tag:unread" \
+	"  iwd"          "notmuch://?query=tag:list/iwd and tag:unread" \
+	"  btrfs"        "notmuch://?query=tag:list/btrfs and tag:unread" \
+	"  lkml"         "notmuch://?query=tag:list/lkml and tag:unread" \
+	"  systemd"      "notmuch://?query=tag:list/systemd and tag:unread" \
+	"lei"            "notmuch://?query=folder:/^lei/" \
+	"  mine"         "notmuch://?query=folder:lei/mine" \
+	"  watching"     "notmuch://?query=folder:/^lei\\/watch/ and tag:unread" \
+	"  threads"      "notmuch://?query=folder:/^lei\\/thread/" \
+	"archive"        "notmuch://?query=tag:sent" \
 
 #
 # threading and display
@@ -194,12 +204,15 @@ set crypt_replysign = no
 #
 
 set sidebar_visible = yes
-set sidebar_width = 20
+set sidebar_width = 30
 set sidebar_short_path = yes
 set sidebar_folder_indent = yes
 set sidebar_indent_string = "  "
 set sidebar_format = "%D%* %?N?%N/? %S"
 set sidebar_sort_method = unsorted
+# Do not derive folder indentation from folder paths which are not semantic.
+set sidebar_folder_indent = no
+set sidebar_short_path = no
 # Without this the %N/%S counts in sidebar_format stay at zero: neomutt only
 # computes per-mailbox statistics when explicitly asked to.
 set mail_check_stats = yes
