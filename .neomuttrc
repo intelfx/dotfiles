@@ -218,9 +218,9 @@ set sidebar_short_path = no
 set mail_check_stats = yes
 set mail_check_stats_interval = 60
 
-bind index,pager \Cp sidebar-prev
-bind index,pager \Cn sidebar-next
-bind index,pager \Co sidebar-open
+bind index,pager { sidebar-prev
+bind index,pager } sidebar-next
+bind index,pager | sidebar-open
 bind index,pager B sidebar-toggle-visible
 
 #
