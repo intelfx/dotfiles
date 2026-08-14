@@ -86,8 +86,8 @@ macro index,pager ,T "<entire-thread>" "show the whole thread"
 #
 
 # Patch series are long; these make it possible to move by thread.
-bind index <Esc>n next-thread
-bind index <Esc>p previous-thread
+bind index > next-thread
+bind index < previous-thread
 
 # notmuch tags, applied from the index. '+' and '-' would be more natural but
 # both are already spoken for.
