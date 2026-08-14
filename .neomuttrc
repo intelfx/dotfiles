@@ -87,13 +87,13 @@ set nm_flagged_tag = "flagged"
 # Per-list entries are driven by the tags applied in
 # ~/.config/notmuch/hooks/post-new; add a list there and add a line here.
 virtual-mailboxes \
-	"B4"             "notmuch://?query=folder:/^local\\/b4/" \
 	"INBOX"          "notmuch://?query=tag:to-me and not tag:sent and not tag:bot" \
 	"  unread"       "notmuch://?query=tag:unread and not tag:sent" \
 	"  patches"      "notmuch://?query=tag:patch and tag:unread and not tag:bot" \
 	"  flagged"      "notmuch://?query=tag:flagged" \
 	"  bots"         "notmuch://?query=tag:bot and tag:unread" \
 	"SENT"           "notmuch://?query=tag:sent" \
+	"B4"             "notmuch://?query=folder:/^local\\/b4/" \
 	"lists"          "notmuch://?query=tag:list and tag:unread" \
 	"  git"          "notmuch://?query=tag:list/git and tag:unread" \
 	"  iwd"          "notmuch://?query=tag:list/iwd and tag:unread" \
