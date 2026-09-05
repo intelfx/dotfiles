@@ -127,6 +127,33 @@ bind index = collapse-all
 bind index - collapse-thread
 
 #
+# navigation
+#
+# One rule, applied by modifier:
+#
+#   (bare)  arrows act on whatever is in front of you -- the message list in
+#           the index, the message text in the pager
+#   Ctrl+   arrows move between messages, from either menu
+#   Alt+    arrows move around the sidebar (see below)
+#
+# Only the first of these needs a bind: neomutt's default pager arrows change
+# message rather than scrolling, which makes <Up>/<Down> mean two different
+# things depending on where you are.
+bind pager <Up>   previous-line
+bind pager <Down> next-line
+
+bind index,pager <C-Up>   previous-undeleted
+bind index,pager <C-Down> next-undeleted
+
+# ^N and ^P (next-/previous-thread) are unreliable here: tmux binds ^N
+# prefix-less to next-window, so neomutt never sees it. Use the '<' and '>'
+# binds from patch-workflow.rc instead.
+
+# Report the name neomutt knows a key by, which is the only way to find out
+# whether a terminal actually emits e.g. Alt+Up. ^G exits.
+bind generic,index,pager <F12> what-key
+
+#
 # reading patches
 #
 # The cardinal rule: never reflow, never annotate, never mangle. A patch that
@@ -218,10 +245,19 @@ set sidebar_short_path = no
 set mail_check_stats = yes
 set mail_check_stats_interval = 60
 
-bind index,pager { sidebar-prev
-bind index,pager } sidebar-next
-bind index,pager | sidebar-open
-bind index,pager B sidebar-toggle-visible
+# Alt+arrows, completing the scheme in the navigation section above. The
+# sidebar is not a focusable pane -- neomutt has no notion of which pane has
+# focus, so there is no "move focus to the sidebar" and back. Alt+Up/Down only
+# move the highlight; Alt+Right is what actually opens the highlighted mailbox
+# and puts you back in the index.
+#
+# Deliberately not ^B/^N (tmux takes both prefix-less for window switching) and
+# no longer '|', which is <pipe-message> and is needed by the b4/lei macros.
+bind index,pager <A-Up>    sidebar-prev
+bind index,pager <A-Down>  sidebar-next
+bind index,pager <A-Right> sidebar-open
+bind index,pager <A-Left>  sidebar-toggle-visible
+bind index,pager B         sidebar-toggle-visible
 
 #
 # patch workflow: b4 and lei integration
