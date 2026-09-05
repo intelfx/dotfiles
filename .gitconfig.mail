@@ -3,14 +3,29 @@
 # Transport is msmtp (~/.msmtprc), which reads the Gmail app password from the
 # login keyring. git's own SMTP client is not usable on this machine:
 # perl-authen-sasl and perl-io-socket-ssl are not installed. Install those and
-# set sendemail.smtpServer if you ever want to cut msmtp out of the path.
+# point sendemail.smtpServer at a real host if you ever want to cut msmtp out of
+# the path.
 #
 # Per-project settings (which list to send to, how to compute Cc:) belong in
 # the repository, not here -- see the "per-project setup" section of
 # ~/devel/notes/patch-workflow.md.
 
 [sendemail]
-	sendmailCmd = /usr/bin/msmtp
+	# The obvious spelling, and what git-send-email prefers, but b4 only
+	# learned it in v0.16.0 (commit 3cf7167db, 2026-07-31) and Arch still
+	# ships 0.15.2. Restore it once b4 catches up.
+	# sendmailCmd = msmtp
+	#
+	# Until then: b4 reads only sendemail.smtpServer and treats it as a local
+	# command when the value contains a '/' -- hence the absolute path rather
+	# than a bare "msmtp". git-send-email has accepted a path here far longer
+	# than sendmailCmd has existed, so this one key drives both.
+	smtpServer = /usr/bin/msmtp
+	# `b4 send --reflect` refuses to use a local command unless it is named a
+	# second time here, byte-for-byte: b4 cannot verify that an arbitrary
+	# command honours the envelope recipient rather than the To:/Cc: headers,
+	# and reflect mode depends on exactly that.
+	b4-really-reflect-via = /usr/bin/msmtp
 	# Open the whole series in $EDITOR before anything goes out, then ask.
 	annotate = true
 	confirm = always
