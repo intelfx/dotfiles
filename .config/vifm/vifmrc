@@ -368,6 +368,12 @@ filetype {*.tar,
          \application/java-archive>
        \ {Mount with fuse-archive}
        \ FUSE_MOUNT|fuse-archive %SOURCE_FILE %DESTINATION_DIR,
+       \ {Extract with 7-zip into subdirectory}
+       \ ~/bin/misc/7z-x-subdir %c,
+       \ {Extract with 7-zip into subdirectory (rename)}
+       \ ~/bin/misc/7z-x-subdir -Xrename %c,
+       \ {Extract with 7-zip into subdirectory (always)}
+       \ ~/bin/misc/7z-x-subdir -Xforce %c,
        \ {Extract with 7-zip}
        \ 7z x %c,
 filetype {*.7z,
@@ -381,6 +387,12 @@ filetype {*.7z,
         \<application/x-7z-compressed>
        \ {Mount with fuse3-p7zip}
        \ FUSE_MOUNT|fuse3-p7zip %SOURCE_FILE %DESTINATION_DIR,
+       \ {Extract with 7-zip into subdirectory}
+       \ ~/bin/misc/7z-x-subdir %c,
+       \ {Extract with 7-zip into subdirectory (rename)}
+       \ ~/bin/misc/7z-x-subdir -Xrename %c,
+       \ {Extract with 7-zip into subdirectory (always)}
+       \ ~/bin/misc/7z-x-subdir -Xforce %c,
        \ {Extract with 7-zip}
        \ 7z x %c,
 
@@ -390,6 +402,12 @@ filetype {*.iso},
          \application/vnd.efi.iso>
        \ {Mount with fuseiso}
        \ FUSE_MOUNT|fuseiso %SOURCE_FILE %DESTINATION_DIR,
+       \ {Extract with 7-zip into subdirectory}
+       \ ~/bin/misc/7z-x-subdir %c,
+       \ {Extract with 7-zip into subdirectory (rename)}
+       \ ~/bin/misc/7z-x-subdir -Xrename %c,
+       \ {Extract with 7-zip into subdirectory (always)}
+       \ ~/bin/misc/7z-x-subdir -Xforce %c,
        \ {Extract with 7-zip}
        \ 7z x %c,
 
