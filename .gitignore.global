@@ -9,7 +9,7 @@ __pycache__/
 *.pyc
 *.pyo
 /.pdm-python
-**/.cache/clangd/
+**/.cache/
 **/.zed/
 compile_commands.json
 # vim: ft=gitignore:
