@@ -353,8 +353,7 @@ fileviewer {*.resume,*.fastresume}
 "
 
 " generic archive mount tools
-filetype {*.tar.bz2,*.tbz2,*.tar.gz,*.tgz,*.tar.xz,*.txz,*.tar.zst,*.tzst,*.tar,
-         \*.rar,*.squashfs},
+filetype {*.tar.bz2,*.tbz2,*.tar.gz,*.tgz,*.tar.xz,*.txz,*.tar.zst,*.tzst,*.tar},
         \<application/x-tar>
        \ {Mount with ratarmount}
        \ FUSE_MOUNT|ratarmount -P 0 %SOURCE_FILE %DESTINATION_DIR,
