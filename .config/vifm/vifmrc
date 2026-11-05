@@ -813,6 +813,10 @@ nnoremap  /<C-Y>
 nnoremap ,tig :!tig %l<CR>
 nnoremap ,sm :!sm %l &<CR>
 
+" umount a filesystem
+command! Umount !!uumount %c
+nnoremap <silent> ,u :Umount<CR>
+
 " ------------------------------------------------------------------------------
 " Various customization examples
 " ------------------------------------------------------------------------------
