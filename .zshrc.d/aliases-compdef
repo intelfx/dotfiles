@@ -70,6 +70,8 @@ compalias2 zfs-list     zfs list
 compalias2 zfs-listq    zfs list
 compalias2 zfs-listv    zfs list
 compalias2 zfs-listvv   zfs list
+compalias2 zfs-destroy  zfs destroy
+compalias2 zfs-rollback zfs rollback
 
 if command -v mcli &>/dev/null; then
 	complete -o nospace -C "$(command -v mcli)" mcli
