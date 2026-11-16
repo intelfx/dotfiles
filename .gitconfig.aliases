@@ -12,6 +12,13 @@
 	pushInsteadOf = gh:
 	pushInsteadOf = git://github.com/
 	pushInsteadOf = https://github.com/
+[url "https://gist.github.com/"]
+	insteadOf = gist:
+	insteadOf = git://gist.github.com/
+[url "git@gist.github.com:"]
+	pushInsteadOf = gist:
+	pushInsteadOf = git://gist.github.com/
+	pushInsteadOf = https://gist.github.com/
 [url "https://aur.archlinux.org/"]
 	insteadOf = aur:
 	insteadOf = git://aur.archlinux.org/
