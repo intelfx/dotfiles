@@ -347,6 +347,10 @@ fileviewer {*.torrent},<application/x-bittorrent>
 fileviewer {*.resume,*.fastresume}
          \ torf -u -i %c
 
+" plist (translated)
+fileviewer {*.plist,.*.plist}
+         \ plistutil -p %c | bat --style=grid,,numbers,,changes --color=always --paging=never --wrap=auto --terminal-width=%pw --language=yaml
+
 
 "
 " ARCHIVE MOUNTING
