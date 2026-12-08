@@ -148,5 +148,5 @@ snippet lto-rust-to-c
 	# Thus, we have to force generation of normal object code on Rust side:
 	RUSTFLAGS+=" -Clinker-plugin-lto=false"
 
-snippet rust-prepare-fetch
+snippet prepare-rust-fetch
 	cargo fetch --locked --target "\$(rustc --print host-tuple)"
