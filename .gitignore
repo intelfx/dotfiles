@@ -132,6 +132,7 @@
 !/.vimrc
 !/.tmux.conf
 !/.profile
+!/.profile.machine-*
 !/.zprofile
 !/.zshrc
 !/.Xdefaults
