@@ -1,0 +1,39 @@
+#!/hint/bash
+
+# do not wake up the dGPU on every gtk app start
+# https://gitlab.gnome.org/GNOME/gtk/-/issues/6689
+# https://github.com/NVIDIA/egl-wayland/issues/89
+# https://forums.developer.nvidia.com/t/550-67-nvidia-vulkan-icd-wakes-up-dgpu-on-initialization-and-exit/288095
+
+_pick_vk_primary() {
+	# Print the default GPU's Vulkan driver selector on hybrid systems,
+	# as long as every GPU has one (such that explicit dGPU choice will override it).
+	busctl --system --json=short --timeout=2 get-property \
+		net.hadess.SwitcherooControl \
+		/net/hadess/SwitcherooControl \
+		net.hadess.SwitcherooControl \
+		GPUs 2>/dev/null \
+	| jq -r '
+		[
+			.data[] | {
+				default: .Default.data,
+				env: (.Environment.data as $e | [range(0; $e | length; 2) | {key: $e[.], value: $e[. + 1]}] | from_entries),
+			}
+		]
+		| select(length >= 2 and all(.env.VK_LOADER_DRIVERS_SELECT != null))
+		| .[]
+		| select(.default)
+		| "VK_LOADER_DRIVERS_SELECT=\"\(.env.VK_LOADER_DRIVERS_SELECT)\""
+	' 2>/dev/null
+}
+
+if command -v busctl &>/dev/null \
+&& command -v jq &>/dev/null \
+&& _vk_primary="$(_pick_vk_primary)"; then
+	# Force iGPU for Vulkan by default unless overridden
+	eval "export $_vk_primary"
+else
+	# If not possible, disable Gtk's use of Vulkan altogether
+	export GSK_RENDERER=gl
+	export GDK_DISABLE=vulkan
+fi
