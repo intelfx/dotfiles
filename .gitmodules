@@ -201,3 +201,6 @@
 [submodule ".vim/bundle/synstack.vim"]
 	path = .vim/bundle/synstack.vim
 	url = https://github.com/dylnmc/synstack.vim
+[submodule ".zsh/plugins/zsh-nix-shell"]
+	path = .zsh/plugins/zsh-nix-shell
+	url = https://github.com/chisui/zsh-nix-shell
