@@ -364,6 +364,10 @@
 		git submodule --quiet foreach --recursive \"$*\" || return; \
 	}; f"
 
+	recurse1 = "!f() { \
+		git submodule --quiet foreach --recursive \"$*\" || return; \
+	}; f"
+
 	nuke = "!f() { \
 		git recurse \"git reset --hard && git clean -fxd\" || return; \
 		git submodule update --init --recursive --progress; \
