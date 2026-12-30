@@ -16,7 +16,7 @@ local ret bundle nproc
 zsh_url=https://github.com/zsh-users/zsh
 zsh_tag=zsh-$zsh_version
 zsh_src=$PWD/zsh
-[[ ! -d $zsh_src || -d $zsh_src/.git ]] \
+[[ -e $zsh_src && -e $zsh_src/.git ]] \
   || rm -rf $zsh_src
 [[ -d $zsh_src ]] \
   || git clone --depth=1 https://github.com/zsh-users/zsh $zsh_src --branch $zsh_tag
@@ -25,8 +25,15 @@ git -C $zsh_src rev-parse --verify --quiet $zsh_tag &>/dev/null \
 git -C $zsh_src describe --tags --exact-match --match $zsh_tag HEAD &>/dev/null \
   || git -C $zsh_src checkout -f $zsh_tag
 git -C $zsh_src clean -fxd
+git -C $zsh_src reset --hard
 
 {
+
+[[ $zsh_version != "5.9" ]] || {
+  git cherry-pick -n 4c89849c98172c951a9def3690e8647dae76308f ||:
+  git cherry-pick -n ab4d62eb975a4c4c51dd35822665050e2ddc6918 ||:
+}
+
 ln -rsf $PWD/Src/fzftab.c   -t $zsh_src/Src/Modules/
 ln -rsf $PWD/Src/fzftab.mdd -t $zsh_src/Src/Modules/
 
@@ -40,4 +47,5 @@ make -j$nproc
 mv ./Src/Modules/fzftab.(so|bundle) $FZF_TAB_HOME/modules/Src/aloxaf/
 } always {
   git -C $zsh_src clean -fxd
+  git -C $zsh_src reset --hard
 }
